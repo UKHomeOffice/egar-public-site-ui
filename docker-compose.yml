@@ -105,9 +105,9 @@ services:
         - python3
         - -c
         - "import socket; socket.create_connection(('127.0.0.1', 5000), timeout=1).close()"
-      interval: 5s
+      interval: 10s
       timeout: 3s
-      retries: 30
+      retries: 5
       start_period: 30s
 
   sgar-mock-clamav:
@@ -227,9 +227,9 @@ services:
       - '9000:9000'
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:9000/actuator/health']
-      interval: 5s
+      interval: 10s
       timeout: 3s
-      retries: 30
+      retries: 5
       start_period: 30s
 
   sgar-amg-consumer:
