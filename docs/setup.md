@@ -117,6 +117,19 @@ The production image installs application dependencies before removing npm/npx a
 libraries. It starts the service directly with Node and runs as the existing non-root user. The
 development stage retains npm.
 
+### Healthchecks
+
+Compose runs healthcheck commands inside the container being checked, so each command must be
+available in that image. Postgres uses `pg_isready`; LocalStack uses `curl` and the AMG test harness
+uses `wget` to check HTTP endpoints. The data API and mock ClamAV and CBP services use Python to
+check that their TCP ports accept connections. These checks do not prove that the full application
+or its integrations work.
+
+Compose waits for the relevant dependencies to become healthy before starting dependent services.
+It also waits for the LocalStack initializer to complete successfully. The AMG and CBP consumers
+have no Compose healthchecks, and an unhealthy status does not automatically restart a container.
+Use `docker compose ps` to inspect container and health status.
+
 ## Install review tools
 
 djLint is required for Nunjucks changes. Install its CI-pinned version in an isolated environment:
