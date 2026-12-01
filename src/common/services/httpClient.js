@@ -7,7 +7,7 @@ function createClientError(name, type, message, metadata = {}, cause) {
 }
 
 // Error metadata ends up in logs: drop the query string and redact email-like path segments.
-function toLoggableUrl(url) {
+function sanitizeUrl(url) {
   const segments = url.pathname.split('/').map((segment) => {
     let decoded = segment;
     try {
@@ -236,7 +236,7 @@ class HttpClient {
       try {
         response = await fetch(url, requestOptions);
       } catch (cause) {
-        const metadata = { url: toLoggableUrl(url), method };
+        const metadata = { url: sanitizeUrl(url), method };
         if (timedOut) {
           throw createClientError(
             'TimeoutError',
@@ -256,7 +256,7 @@ class HttpClient {
       try {
         data = await decodeResponseBody(response);
       } catch (cause) {
-        const metadata = { url: toLoggableUrl(url), method };
+        const metadata = { url: sanitizeUrl(url), method };
         if (timedOut) {
           throw createClientError(
             'TimeoutError',
@@ -274,7 +274,7 @@ class HttpClient {
         throw createClientError('HttpError', 'http_error', message || `HTTP ${response.status}`, {
           status: response.status,
           statusText: response.statusText,
-          url: toLoggableUrl(url),
+          url: sanitizeUrl(url),
           method,
           body: data,
         });
