@@ -285,8 +285,6 @@ function initialiseErrorHandling(app) {
 function initialise() {
   const unconfiguredApp = express();
   unconfiguredApp.disable('x-powered-by');
-  unconfiguredApp.use(helmet.noCache());
-  unconfiguredApp.use(helmet.frameguard());
 
   async function prepDb() {
     try {
