@@ -6,6 +6,20 @@ function createClientError(name, type, message, metadata = {}, cause) {
   return error;
 }
 
+// Error metadata ends up in logs: drop the query string and redact email-like path segments.
+function sanitizeUrl(url) {
+  const segments = url.pathname.split('/').map((segment) => {
+    let decoded = segment;
+    try {
+      decoded = decodeURIComponent(segment);
+    } catch {
+      // keep the raw segment if it is not valid percent-encoding
+    }
+    return decoded.includes('@') ? '[redacted]' : segment;
+  });
+  return `${url.origin}${segments.join('/')}`;
+}
+
 function getHeaderName(headers, name) {
   return Object.keys(headers).find((header) => header.toLowerCase() === name.toLowerCase());
 }
@@ -222,7 +236,7 @@ class HttpClient {
       try {
         response = await fetch(url, requestOptions);
       } catch (cause) {
-        const metadata = { url: url.toString(), method };
+        const metadata = { url: sanitizeUrl(url), method };
         if (timedOut) {
           throw createClientError(
             'TimeoutError',
@@ -242,7 +256,7 @@ class HttpClient {
       try {
         data = await decodeResponseBody(response);
       } catch (cause) {
-        const metadata = { url: url.toString(), method };
+        const metadata = { url: sanitizeUrl(url), method };
         if (timedOut) {
           throw createClientError(
             'TimeoutError',
@@ -260,7 +274,7 @@ class HttpClient {
         throw createClientError('HttpError', 'http_error', message || `HTTP ${response.status}`, {
           status: response.status,
           statusText: response.statusText,
-          url: url.toString(),
+          url: sanitizeUrl(url),
           method,
           body: data,
         });

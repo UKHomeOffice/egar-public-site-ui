@@ -215,6 +215,19 @@ describe('HttpClient', () => {
       expect(error.body).to.deep.equal({ message: 'Invalid GAR' });
     });
 
+    it('omits the query string and redacts emails from error url metadata', async () => {
+      global.fetch = sinon.stub().resolves(response({ status: 404, statusText: 'Not Found', body: {} }));
+      const client = new HttpClient({ baseUrl: 'https://api.example.test/v1' });
+
+      const searchError = await rejected(
+        client.get('/user/search', { query: { email: 'a@b.com', one_login_sid: 'sid' } })
+      );
+      const pathError = await rejected(client.put('/user/a%40b.com', {}));
+
+      expect(searchError.url).to.equal('https://api.example.test/v1/user/search');
+      expect(pathError.url).to.equal('https://api.example.test/v1/user/[redacted]');
+    });
+
     it('distinguishes network failures from configured timeouts and has no implicit timeout', async () => {
       const networkFetch = sinon.stub().rejects(new TypeError('connection refused'));
       global.fetch = networkFetch;
