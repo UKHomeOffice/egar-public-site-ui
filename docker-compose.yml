@@ -185,7 +185,6 @@ services:
     build:
       context: ../data-integr-cbp
       target: dev
-    platform: linux/amd64
     command: python main.py
     environment:
       LC_ALL:
