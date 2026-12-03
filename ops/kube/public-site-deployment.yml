@@ -43,7 +43,7 @@ spec:
           emptyDir: {}
       initContainers:
         - name: public-site-proxy-init
-            image: quay.io/ukhomeofficedigital/acp-nginx-proxy-rocky:0.0.10
+          image: quay.io/ukhomeofficedigital/acp-nginx-proxy-rocky:0.0.10
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c", "cp -r /usr/local/openresty/nginx/. /work/nginx/"]
           securityContext:
