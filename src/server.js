@@ -153,6 +153,7 @@ function initialiseGlobalMiddleware(app) {
       cookie: {
         httpOnly: true,
         secure: secureFlag,
+        sameSite: SAME_SITE_VALUE,
       },
     })
   );
