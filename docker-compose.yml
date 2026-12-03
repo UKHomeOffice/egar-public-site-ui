@@ -90,6 +90,8 @@ services:
       NOTIFY_GATEWAY_CHECKIN_ERROR_ID:
       NOTIFY_GATEWAY_CONFIRMATION_ERROR_ID:
       SQS_URL:
+      ALERT_EMAIL_ADDRESS:
+      NOTIFY_FAILURE_TEMPLATE_ID:
     depends_on:
       sgar-database:
         condition: service_healthy
