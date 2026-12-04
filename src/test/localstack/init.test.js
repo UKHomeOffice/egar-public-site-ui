@@ -38,7 +38,10 @@ esac
         CALL_LOG: log,
         AMG_SQS_QUEUE_NAME: 'amg-queue',
         S3_DOCUMENT_BUCKET_NAME: 'document-bucket',
+        CDLZ_BUCKET_NAME: 'dev-cdlz-bucket',
         SQS_QUEUE_NAME: 'cbp-queue',
+        AWS_DEFAULT_REGION: 'eu-west-2',
+        LOCALSTACK_ENDPOINT_URL: 'http://sgar-localstack:4566',
         ...overrides,
       },
       encoding: 'utf8',
@@ -75,11 +78,23 @@ esac
   it('uses the configured document bucket and CBP queue names', () => {
     const { result, calls } = run({
       S3_DOCUMENT_BUCKET_NAME: 'other-bucket',
+      CDLZ_BUCKET_NAME: 'other-cdlz',
       SQS_QUEUE_NAME: 'other-queue',
     });
     expect(result.status).to.equal(0);
     expect(calls).to.include('create-bucket --bucket other-bucket');
+    expect(calls).to.include('create-bucket --bucket other-cdlz');
     expect(calls).to.include('create-queue --queue-name other-queue\n');
+  });
+
+  it('uses the configured endpoint and region', () => {
+    const { result, calls } = run({
+      LOCALSTACK_ENDPOINT_URL: 'http://localstack:4566',
+      AWS_DEFAULT_REGION: 'eu-west-1',
+    });
+    expect(result.status).to.equal(0);
+    expect(calls).to.include('--endpoint-url http://localstack:4566');
+    expect(calls).to.include('--create-bucket-configuration LocationConstraint=eu-west-1');
   });
 
   it('requires an AMG queue name before creating resources', () => {
@@ -88,8 +103,14 @@ esac
     expect(calls).to.equal('');
   });
 
-  it('requires the document bucket and CBP queue names before creating resources', () => {
-    for (const key of ['S3_DOCUMENT_BUCKET_NAME', 'SQS_QUEUE_NAME']) {
+  it('requires configuration before creating resources', () => {
+    for (const key of [
+      'S3_DOCUMENT_BUCKET_NAME',
+      'CDLZ_BUCKET_NAME',
+      'SQS_QUEUE_NAME',
+      'AWS_DEFAULT_REGION',
+      'LOCALSTACK_ENDPOINT_URL',
+    ]) {
       const { result, calls } = run({ [key]: '' });
       expect(result.status).not.to.equal(0);
       expect(calls).to.equal('');

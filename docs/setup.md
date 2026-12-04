@@ -50,7 +50,8 @@ The database and container-specific addresses are configured in `docker-compose.
 development database is `sgar` with user `user` and password `test`; it must match the session
 store. Compose overrides shell values for those container addresses, while shell environment
 variables take precedence over `.env` for Compose's other passed-through settings. Commands run
-directly on the host may need different addresses.
+directly on the host may need different addresses. For example, Compose supplies `API_BASE` to the
+UI, CBP and gateway containers regardless of its value in `.env`.
 
 Postgres only creates `POSTGRES_DB` when initializing a new volume. An existing volume using `egar`
 needs a separately created `sgar` database or a data migration before the stack can use it. When
