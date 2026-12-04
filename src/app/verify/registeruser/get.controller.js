@@ -16,8 +16,7 @@ module.exports = (req, res) => {
   logger.debug('Calling verify user endpoint');
   verifyUserService
     .verifyUser(hashedToken)
-    .then((response) => {
-      logger.debug(response);
+    .then(() => {
       res.render('app/verify/registeruser/index', { cookie });
     })
     .catch((err) => {

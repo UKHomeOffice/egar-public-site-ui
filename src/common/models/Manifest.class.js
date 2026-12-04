@@ -102,7 +102,6 @@ class Manifest {
    */
   genErrValidations() {
     logger.debug('Generating manifest err validation');
-    logger.debug(`Invalid people: ${this.invalidPeople}`);
     this.invalidPeople.forEach((person) => {
       this.validationArr.push({
         message: 'Click the edit link of the person(s) with the errors to edit and correct their details.',

@@ -88,7 +88,7 @@ async function handleGivenNameSubmission(req, _res) {
     }
   } catch (validationError) {
     errors = validationError;
-    logger.error('Validation error');
+    logger.warn('User given names validation failed');
 
     return [Outcome.VALIDATION_FAILED, { firstName, lastName, errors }, null];
   }
@@ -112,8 +112,7 @@ async function handleConfirmNameSubmission(req, _res) {
   }
 
   if (resp.message) {
-    logger.error('Failed to create user');
-    logger.error(resp.message);
+    logger.error('Failed to create user', { errorMessage: resp.message });
     return [Outcome.ERROR, resp.message, null];
   }
 

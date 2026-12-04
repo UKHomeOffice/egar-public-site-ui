@@ -137,7 +137,7 @@ module.exports = async (req, res) => {
       const manifest = new Manifest(apiResponse);
 
       if (!isMilitaryFlight && !manifest.validateCaptainCrew()) {
-        logger.error(`User ${cookie.getUserDbId()}, GAR ${cookie.getGarId()}: Manifest validation no crew`);
+        logger.warn('Manifest validation failed: no crew or captain', { garId: cookie.getGarId() });
         req.session.manifestInvalidPeople = [];
         req.session.manifestErr = [
           {
@@ -159,7 +159,11 @@ module.exports = async (req, res) => {
       req.session.manifestInvalidPeople = manifest.invalidPeople;
       return res.redirect('/garfile/manifest');
     } catch (err) {
-      logger.error(`User ${cookie.getUserDbId()}, GAR ${cookie.getGarId()} > ${JSON.stringify(err)}`);
+      logger.error('Failed to validate manifest', {
+        garId: cookie.getGarId(),
+        errorMessage: err?.message,
+        stack: err?.stack,
+      });
       req.session.manifestErr = [
         {
           message: 'Failed to submit manifest',

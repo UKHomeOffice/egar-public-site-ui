@@ -22,8 +22,6 @@ module.exports = {
             logger.debug(error);
             return reject(error);
           }
-          logger.debug(`ClamAV response: ${JSON.stringify(response)}`);
-          logger.debug(`body: ${body}`);
 
           if (body.includes('ok : true')) {
             logger.debug('No virus found');

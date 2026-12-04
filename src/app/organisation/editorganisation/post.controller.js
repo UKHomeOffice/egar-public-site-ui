@@ -17,9 +17,7 @@ module.exports = (req, res) => {
       // API should return OrgId
       organisationApi
         .update(orgName, cookie.getOrganisationId())
-        .then((apiResponse) => {
-          const responseObj = JSON.parse(apiResponse);
-          logger.debug(`Response from API: ${JSON.stringify(responseObj)}`);
+        .then(() => {
           // Check for error
           cookie.setOrganisationName(req.body.orgName);
           req.session.save(() => {
