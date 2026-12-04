@@ -209,9 +209,8 @@ module.exports = async (req, res) => {
           });
       })
       .catch((validationErrs) => {
-        logger.warn('GAR upload validation failed');
+        logger.warn('GAR upload validation failed', { errorCount: validationErrs?.length });
         req.session.failureMsg = validationErrs;
-        logger.error(req.session.failureMsg.map((validRule) => validRule.message));
         req.session.save(() => res.redirect('/garfile/garupload'));
       });
   } catch (error) {

@@ -1,4 +1,3 @@
-const logger = require('../../common/utils/logger')(__filename);
 const pagination = require('../../common/utils/pagination');
 
 module.exports = (req, res) => {
@@ -6,7 +5,6 @@ module.exports = (req, res) => {
     pagination.setCurrentPage(req, '/organisation', req.body.nextPage);
     req.session.save(() => res.redirect('/organisation'));
   } else if (req.body.editOrgUser) {
-    logger.debug(req.body.editOrgUser);
     req.session.editUserId = req.body.editOrgUser;
     req.session.save(() => res.redirect('/organisation/users/edit'));
   } else if (req.body.editOrg) {

@@ -77,8 +77,10 @@ const handleDeleteDocument = async (req, res, garId) => {
     res.redirect('/garfile/supportingdocuments');
     return true;
   } catch (deleteSupportingDocErr) {
-    logger.error('Failed to delete supporting document');
-    logger.error(deleteSupportingDocErr);
+    logger.error('Failed to delete supporting document', {
+      errorMessage: deleteSupportingDocErr?.message,
+      stack: deleteSupportingDocErr?.stack,
+    });
     res.redirect('/garfile/supportingdocuments?query=deletefailed');
     return true;
   }
@@ -136,7 +138,6 @@ module.exports = async (req, res) => {
     const response = await fileUploadApi.postFile(garId, req.file);
     if (response && Object.prototype.hasOwnProperty.call(response, 'message')) {
       logger.debug('Api returned message key');
-      logger.debug(JSON.stringify(response));
       req.session.errMsg = response;
       res.redirect('/garfile/supportingdocuments?query=e');
       return;
@@ -145,8 +146,10 @@ module.exports = async (req, res) => {
     logger.debug('File uploaded');
     res.redirect('/garfile/supportingdocuments');
   } catch (err) {
-    logger.error('Error occurred during supporting document upload');
-    logger.error(err);
+    logger.error('Error occurred during supporting document upload', {
+      errorMessage: err?.message,
+      stack: err?.stack,
+    });
 
     if (err?.type === 'http_error' && err.body && Object.prototype.hasOwnProperty.call(err.body, 'message')) {
       req.session.errMsg = err.body;

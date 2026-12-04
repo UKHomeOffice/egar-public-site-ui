@@ -16,7 +16,7 @@ module.exports = (req, res) => {
     .deleteResponsiblePerson(cookie.getUserDbId(), responsiblePersonId)
     .then((apiResponse) => {
       if (Object.prototype.hasOwnProperty.call(apiResponse, 'message')) {
-        logger.error(`Failed to delete the responsible persons: ${apiResponse.message}`);
+        logger.error('Failed to delete the responsible persons', { errorMessage: apiResponse.message });
         req.session.errMsg = errMsg;
         return req.session.save(() => res.redirect('/resperson'));
       }

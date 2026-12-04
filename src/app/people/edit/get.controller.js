@@ -46,7 +46,11 @@ module.exports = async (req, res) => {
           });
         })
         .catch((err) => {
-          logger.error(`GAR id (${cookie.getGarId()}): ${JSON.stringify(err)}`);
+          logger.error('Failed to get person details', {
+            garId: cookie.getGarId(),
+            errorMessage: err?.message,
+            stack: err?.stack,
+          });
           return res.render('app/people/edit/index', {
             req,
             cookie,
