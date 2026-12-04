@@ -102,7 +102,7 @@ module.exports = (req, res) => {
         });
     })
     .catch((err) => {
-      logger.error('User manage details validation failed');
+      logger.warn('User manage details validation failed');
       res.render('app/user/manageuserdetail/index', { cookie, errors: err });
     });
 };

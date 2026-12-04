@@ -24,7 +24,6 @@ module.exports = async (req, res) => {
     const isValidPeople = await manifest.validate();
 
     if (!isValidPeople) {
-      logger.error(`User ${cookie.getUserDbId()} users are invalid`);
       logger.warn('Manifest validation failed', { userId: cookie.getUserDbId() });
 
       return res.render('app/people/index', {

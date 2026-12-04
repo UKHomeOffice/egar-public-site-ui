@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
         });
       })
       .catch((err) => {
-        logger.error('Validation failed for GAR person', { garId: cookie.getGarId() });
+        logger.warn('Validation failed for GAR person', { garId: cookie.getGarId() });
         return res.render('app/garfile/manifest/editperson/index', {
           req,
           cookie,
