@@ -1,3 +1,4 @@
+const fs = require('fs');
 const sinon = require('sinon');
 const { expect } = require('chai');
 const chai = require('chai');
@@ -187,6 +188,97 @@ describe('User OneLogin Post Controller', () => {
       expect(createUserStub).to.have.been.called;
       expect(req.session.step).to.equal(PHASE_CONFIRM_NAME);
       expect(res.redirect).to.have.been.calledWith('error/404');
+    });
+
+    it('masks an email in the create-user failure message when logging', async () => {
+      const writeSpy = sinon.spy(fs, 'writeSync');
+      const asyncWriteSpy = sinon.spy(fs, 'write');
+      createUserStub.resolves({ message: 'User john.doe@example.com already exists' });
+
+      await postController(req, res);
+      await new Promise((resolve) => setImmediate(resolve));
+
+      const output = [...writeSpy.args, ...asyncWriteSpy.args].map(([, chunk]) => String(chunk)).join('');
+      expect(output).to.include('Failed to create user');
+      expect(output).to.include('j***e@example.com');
+      expect(output).not.to.include('john.doe@example.com');
+    });
+
+    ['http_error', 'network_error'].forEach((type) => {
+      it(`does not authenticate, notify or advance registration on a create-user ${type}`, async () => {
+        createUserStub.rejects(
+          Object.assign(new Error('Request failed'), {
+            type,
+            status: 400,
+            body: { message: 'User already registered' },
+          })
+        );
+
+        await postController(req, res);
+
+        expect(createUserStub).to.have.been.calledOnceWithExactly(
+          'john.doe@example.com',
+          'John',
+          'Doe',
+          'onelogin_sub_id',
+          'verified',
+          '123'
+        );
+        expect(req.session.regenerate).not.to.have.been.called;
+        expect(req.session.save).not.to.have.been.called;
+        expect(req.session.u?.dbId).not.to.exist;
+        expect(req.session.step).to.equal(PHASE_CONFIRM_NAME);
+        expect(sendEmail.send).not.to.have.been.called;
+        expect(res.redirect).to.have.been.calledOnceWithExactly('error/404');
+      });
+    });
+
+    it('does not create or authenticate a user when invitation verification rejects', async () => {
+      getUserInviteTokenStub.rejects(
+        Object.assign(new Error('Bad Request'), {
+          type: 'http_error',
+          status: 400,
+          body: { message: 'Token expired' },
+        })
+      );
+
+      await postController(req, res);
+
+      expect(getUserInviteTokenStub).to.have.been.calledOnceWithExactly('john.doe@example.com');
+      expect(createUserStub).not.to.have.been.called;
+      expect(sendEmail.send).not.to.have.been.called;
+      expect(req.session.regenerate).not.to.have.been.called;
+      expect(req.session.save).not.to.have.been.called;
+      expect(req.session.step).to.equal(PHASE_CONFIRM_NAME);
+      expect(res.redirect).to.have.been.calledOnceWithExactly('error/404');
+    });
+
+    it('retains the created user in the session but does not advance registration when the welcome email rejects', async () => {
+      createUserStub.resolves({
+        userId: 'created-user',
+        state: 'verified',
+        role: { name: 'Individual' },
+      });
+      sendEmail.send.rejects(new Error('Notify returned 403'));
+
+      await postController(req, res);
+
+      expect(createUserStub).to.have.been.calledOnceWithExactly(
+        'john.doe@example.com',
+        'John',
+        'Doe',
+        'onelogin_sub_id',
+        'verified',
+        '123'
+      );
+      expect(sendEmail.send).to.have.been.calledOnce;
+      sinon.assert.callOrder(createUserStub, req.session.regenerate, sendEmail.send, res.redirect);
+      expect(req.session.u.dbId).to.equal('created-user');
+      expect(req.session.u.vr).to.equal(true);
+      expect(req.session.step).to.equal(PHASE_CONFIRM_NAME);
+      expect(req.session.save).not.to.have.been.called;
+      expect(res.render).not.to.have.been.called;
+      expect(res.redirect).to.have.been.calledOnceWithExactly('error/404');
     });
 
     it('should handle error if nameConfirmDeclaration is not checked', async () => {

@@ -22,7 +22,7 @@ const Outcome = {
 /**
  *
  * @param req
- * @param res
+ * @param _res
  * @returns {Promise<[string,{firstName: *, lastName: *, email: *}]>}
  */
 async function handleGivenNameSubmission(req, _res) {
@@ -83,7 +83,7 @@ async function handleGivenNameSubmission(req, _res) {
 
       return [Outcome.SUCCESS, step_data, null];
     } catch (apiError) {
-      logger.error('Failed to get user info from API', { errorMessage: apiError?.message, stack: apiError?.stack });
+      logger.error(`Failed to get user info from API: ${apiError?.message}`);
       return [Outcome.ERROR, apiError.message || 'API error', null];
     }
   } catch (validationError) {
@@ -107,13 +107,12 @@ async function handleConfirmNameSubmission(req, _res) {
 
     resp = await userApi.createUser(email, firstName, lastName, sub, 'verified', tokenId);
   } catch (error) {
-    logger.error('Failed to create user', { errorMessage: error?.message, stack: error?.stack });
+    logger.error(`Failed to create user: ${error?.message}`);
     return [Outcome.ERROR, error.message || 'Error creating user', null];
   }
 
   if (resp.message) {
-    logger.error('Failed to create user');
-    logger.error(resp.message);
+    logger.error(`Failed to create user: ${resp.message}`);
     return [Outcome.ERROR, resp.message, null];
   }
 
@@ -150,11 +149,7 @@ async function handleConfirmNameSubmission(req, _res) {
       user: `${firstName}`,
     });
   } catch (error) {
-    logger.error('Failed to send welcome email', {
-      userId,
-      errorMessage: error?.message,
-      stack: error?.stack,
-    });
+    logger.error(`Failed to send welcome email: ${error?.message}`, { userId });
     return [Outcome.ERROR, error.message || 'Error creating user', null];
   }
 
@@ -214,7 +209,7 @@ module.exports = async (req, res) => {
       logger.warn('Declaration was not checked in confirmation flow');
       return res.redirect('/onelogin/register');
     case Outcome.ERROR:
-      logger.error('OneLogin flow error', { errorMessage: data });
+      logger.error(`OneLogin flow error: ${data}`);
       return res.redirect('error/404');
   }
 
