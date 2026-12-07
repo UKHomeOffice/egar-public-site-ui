@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "description": "Electronic Gar Site",
   "main": "start.js",
+  "type": "commonjs",
+  "packageManager": "npm@10.8.2",
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10.8.2"
+  },
   "scripts": {
     "dev": "nodemon start.js",
     "test": "c8 --reporter=lcov mocha --file test/global.test.js --bail --recursive",
