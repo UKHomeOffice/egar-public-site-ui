@@ -18,7 +18,7 @@ EXPOSE 3000
 
 WORKDIR /public-site/
 
-RUN npm ci
+RUN npm ci && npm audit --audit-level=moderate
 
 FROM development AS production
 
