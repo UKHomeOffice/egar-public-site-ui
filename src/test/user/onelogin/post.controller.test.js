@@ -7,8 +7,8 @@ const sinonChai = require('sinon-chai');
 require('../../global.test');
 const CookieModel = require('../../../common/models/Cookie.class');
 const oneLoginApi = require('../../../common/services/oneLoginApi');
-const userApi = require('../../../common/services/userManageApi');
-const sendEmail = require('../../../common/services/sendEmail');
+const { userManageApi } = require('../../../common/services/dataAccessApi');
+const emailService = require('../../../common/services/sendEmail');
 const validator = require('../../../common/utils/validator');
 const {
   PHASE_GIVEN_NAME,
@@ -18,7 +18,7 @@ const {
 
 // Import controller
 const postController = require('../../../app/user/onelogin/post.controller');
-const getUserInviteToken = require('../../../common/services/verificationApi');
+const { verificationApi } = require('../../../common/services/dataAccessApi');
 
 describe('User OneLogin Post Controller', () => {
   let req;
@@ -51,9 +51,9 @@ describe('User OneLogin Post Controller', () => {
 
     validateChainsStub = sinon.stub(validator, 'validateChains');
     getUserInfoStub = sinon.stub(oneLoginApi, 'getUserInfoFromOneLogin');
-    createUserStub = sinon.stub(userApi, 'createUser');
-    getUserInviteTokenStub = sinon.stub(getUserInviteToken, 'getUserInviteToken');
-    sinon.stub(sendEmail, 'send').resolves({});
+    createUserStub = sinon.stub(userManageApi, 'createUser');
+    getUserInviteTokenStub = sinon.stub(verificationApi, 'getUserInviteToken');
+    sinon.stub(emailService, 'send').resolves({});
   });
 
   afterEach(() => {
@@ -228,7 +228,7 @@ describe('User OneLogin Post Controller', () => {
         expect(req.session.save).not.to.have.been.called;
         expect(req.session.u?.dbId).not.to.exist;
         expect(req.session.step).to.equal(PHASE_CONFIRM_NAME);
-        expect(sendEmail.send).not.to.have.been.called;
+        expect(emailService.send).not.to.have.been.called;
         expect(res.redirect).to.have.been.calledOnceWithExactly('error/404');
       });
     });
@@ -246,7 +246,7 @@ describe('User OneLogin Post Controller', () => {
 
       expect(getUserInviteTokenStub).to.have.been.calledOnceWithExactly('john.doe@example.com');
       expect(createUserStub).not.to.have.been.called;
-      expect(sendEmail.send).not.to.have.been.called;
+      expect(emailService.send).not.to.have.been.called;
       expect(req.session.regenerate).not.to.have.been.called;
       expect(req.session.save).not.to.have.been.called;
       expect(req.session.step).to.equal(PHASE_CONFIRM_NAME);
@@ -259,7 +259,7 @@ describe('User OneLogin Post Controller', () => {
         state: 'verified',
         role: { name: 'Individual' },
       });
-      sendEmail.send.rejects(new Error('Notify returned 403'));
+      emailService.send.rejects(new Error('Notify returned 403'));
 
       await postController(req, res);
 
@@ -271,8 +271,8 @@ describe('User OneLogin Post Controller', () => {
         'verified',
         '123'
       );
-      expect(sendEmail.send).to.have.been.calledOnce;
-      sinon.assert.callOrder(createUserStub, req.session.regenerate, sendEmail.send, res.redirect);
+      expect(emailService.send).to.have.been.calledOnce;
+      sinon.assert.callOrder(createUserStub, req.session.regenerate, emailService.send, res.redirect);
       expect(req.session.u.dbId).to.equal('created-user');
       expect(req.session.u.vr).to.equal(true);
       expect(req.session.step).to.equal(PHASE_CONFIRM_NAME);

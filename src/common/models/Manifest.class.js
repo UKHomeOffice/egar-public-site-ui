@@ -6,23 +6,12 @@ const validator = require('../../common/utils/validator');
 class Manifest {
   /**
    * Constructor for Manifest class
-   * @param {String} apiResponse JSON object from API response
+   * @param {Object} apiResponse Decoded API response containing people in items
    */
   constructor(apiResponse) {
-    this._apiResponse = apiResponse;
-    this._constructManifest();
+    this.manifest = apiResponse.items;
     this.invalidPeople = [];
     this.validationArr = [];
-  }
-
-  _constructManifest() {
-    try {
-      this.manifest =
-        typeof this._apiResponse == 'object' ? this._apiResponse.items : JSON.parse(this._apiResponse).items;
-    } catch (err) {
-      logger.error('Failed to parse GAR manifest', { errorMessage: err?.message, stack: err?.stack });
-      throw err;
-    }
   }
 
   static turnPersonToRequest(inputtedPerson) {
@@ -102,7 +91,6 @@ class Manifest {
    */
   genErrValidations() {
     logger.debug('Generating manifest err validation');
-    logger.debug(`Invalid people: ${this.invalidPeople}`);
     this.invalidPeople.forEach((person) => {
       this.validationArr.push({
         message: 'Click the edit link of the person(s) with the errors to edit and correct their details.',
