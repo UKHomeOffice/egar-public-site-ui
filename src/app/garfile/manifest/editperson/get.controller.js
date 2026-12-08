@@ -7,6 +7,7 @@ const genderchoice = require('../../../../common/seeddata/egar_gender_choice.jso
 const { Manifest } = require('../../../../common/models/Manifest.class');
 const validations = require('../../../people/validations');
 const validator = require('../../../../common/utils/validator');
+const { maskPii } = require('../../../../common/utils/maskPii');
 
 module.exports = async (req, res) => {
   const cookie = new CookieModel(req);
@@ -50,7 +51,7 @@ module.exports = async (req, res) => {
   } catch (err) {
     logger.error('Failed to get GAR person details', {
       personId,
-      errorMessage: err?.message,
+      errorMessage: maskPii(err?.message),
       stack: err?.stack,
     });
     return res.redirect('/garfile/manifest');

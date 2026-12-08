@@ -6,6 +6,7 @@ const garApi = require('../../../common/services/garApi');
 const transformers = require('../../../common/utils/transformers');
 const clamAVService = require('../../../common/services/clamAVService');
 const uploadFile = require('../../../common/services/fileUploadApi');
+const { maskPii } = require('../../../common/utils/maskPii');
 const config = require('../../../common/config/index');
 const { isValidFileMime } = require('../../../common/utils/validator');
 
@@ -57,8 +58,7 @@ const exceedFileNumSizeLimit = (fileSize, garId) => {
       .catch((err) => {
         logger.error('Failed to determine supporting document file sizes', {
           garId,
-          errorMessage: err?.message,
-          stack: err?.stack,
+          errorMessage: maskPii(err?.message),
         });
         reject(err);
       });
@@ -82,8 +82,7 @@ const handleDeleteDocument = async (req, res, garId) => {
     return true;
   } catch (deleteSupportingDocErr) {
     logger.error('Failed to delete supporting document', {
-      errorMessage: deleteSupportingDocErr?.message,
-      stack: deleteSupportingDocErr?.stack,
+      errorMessage: maskPii(deleteSupportingDocErr?.message),
     });
     res.redirect('/garfile/supportingdocuments?query=deletefailed');
     return true;
@@ -121,7 +120,7 @@ module.exports = async (req, res) => {
       return;
     }
 
-    logger.debug(`In Upload File Service. Uploaded File: ${req.file.originalname}`);
+    logger.debug('Received file for upload', { garId, uploadSizeBytes: req.file.size });
     const mimeType = fileType(req.file.buffer);
     logger.info(`Detected uploaded file mimetype as: ${JSON.stringify(mimeType)}`);
 
@@ -137,9 +136,6 @@ module.exports = async (req, res) => {
     readStream.push(req.file.buffer);
     readStream.push(null);
     logger.debug('Stream created, about to send to AV scan endpoint');
-
-    const uriString = `${process.env.CLAMAV_BASE}:${process.env.CLAMAV_PORT}/scan`;
-    logger.debug(`uri: ${uriString}`);
 
     const formData = {
       name: req.file.originalname,
@@ -160,6 +156,7 @@ module.exports = async (req, res) => {
 
     const response = await uploadFile.postFile(garId, req.file);
     const parsedResponse = JSON.parse(response);
+
     if (Object.prototype.hasOwnProperty.call(parsedResponse, 'message')) {
       logger.debug('Api returned message key');
       req.session.errMsg = parsedResponse;
@@ -171,8 +168,7 @@ module.exports = async (req, res) => {
     res.redirect('/garfile/supportingdocuments');
   } catch (err) {
     logger.error('Error occurred during supporting document upload', {
-      errorMessage: err?.message,
-      stack: err?.stack,
+      errorMessage: maskPii(err?.message),
     });
 
     if (err === 'garApi.getSupportingDocs Example Reject') {

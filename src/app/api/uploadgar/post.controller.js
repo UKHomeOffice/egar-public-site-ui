@@ -12,6 +12,7 @@ const { ExcelParser } = require('../../../common/utils/excelParser');
 const clamAVService = require('../../../common/services/clamAVService');
 const { findByCode } = require('../../../common/utils/airports');
 const airportValidation = require('../../../common/utils/airportValidation');
+const { maskPii } = require('../../../common/utils/maskPii');
 
 const checkFileIsExcel = (req, res) => {
   if (req.file) {
@@ -33,7 +34,6 @@ const checkFileIsExcel = (req, res) => {
       return false;
     }
   } else {
-    logger.debug('No file selected for upload');
     req.session.failureMsg = i18n.__('validator_api_uploadgar_no_file');
     req.session.failureIdentifier = 'file';
     res.redirect('/garfile/garupload?query=0');
@@ -108,11 +108,9 @@ const passengerMapConfig = {
 };
 
 module.exports = async (req, res) => {
-  logger.debug('Entering upload GAR post controller', { userId: req.session.u.dbId });
   if (!checkFileIsExcel(req, res)) {
     return;
   }
-  logger.debug('Determined file to be Excel, beginning to read');
 
   const formData = {
     name: req.file.originalname,
@@ -141,7 +139,7 @@ module.exports = async (req, res) => {
     if (!checkFileIsGAR(req, res, worksheet)) {
       return;
     }
-    logger.debug('Validated GAR template; beginning to parse');
+
     const voyageParser = new ExcelParser(worksheet, cellMap);
 
     // Excel sheet provides two possible cells per person which may correspond to documentType
@@ -194,13 +192,12 @@ module.exports = async (req, res) => {
 
             Promise.all([crewUpdate, passengerUpdate, voyageUpdate])
               .then(() => {
-                logger.info('Updated GAR with Excel data');
                 req.session.save(() => res.redirect('/garfile/review?from=uploadGar'));
               })
               .catch((err) => {
                 logger.error('Failed to update GAR with Excel data', {
                   garId,
-                  errorMessage: err?.message,
+                  errorMessage: maskPii(err?.message),
                   stack: err?.stack,
                 });
                 req.session.failureMsg = 'Failed to update GAR. Try again';
@@ -209,7 +206,10 @@ module.exports = async (req, res) => {
               });
           })
           .catch((err) => {
-            logger.error('Failed to create GAR from Excel data', { errorMessage: err?.message, stack: err?.stack });
+            logger.error('Failed to create GAR from Excel data', {
+              errorMessage: maskPii(err?.message),
+              stack: err?.stack,
+            });
             req.session.failureMsg = 'Failed to create GAR. Try again';
             req.session.failureIdentifier = 'file';
             res.redirect('garfile/garupload');
@@ -222,8 +222,7 @@ module.exports = async (req, res) => {
       });
   } catch (error) {
     logger.error('Failed to upload GAR information; check the original template file rows', {
-      errorMessage: error?.message,
-      stack: error?.stack,
+      errorMessage: maskPii(error?.message),
     });
     req.session.failureMsg = 'Failed to upload GAR information. Try again';
     req.session.failureIdentifier = 'file';

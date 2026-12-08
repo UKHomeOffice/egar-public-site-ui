@@ -3,6 +3,7 @@ const validations = require('../validations');
 const validator = require('../../../common/utils/validator');
 const CookieModel = require('../../../common/models/Cookie.class');
 const organisationApi = require('../../../common/services/organisationApi');
+const { maskPii } = require('../../../common/utils/maskPii');
 
 module.exports = (req, res) => {
   const { orgName } = req.body;
@@ -27,7 +28,7 @@ module.exports = (req, res) => {
         .catch((err) => {
           logger.error('Failed to update organisation', {
             organisationId: cookie.getOrganisationId(),
-            errorMessage: err?.message,
+            errorMessage: maskPii(err?.message),
             stack: err?.stack,
           });
           res.render('app/organisation/editorganisation/index', { cookie, orgName, errors: [err] });
