@@ -4,7 +4,7 @@ module.exports = (req, res) => {
   const { serviceTimeoutPageError } = req.body;
 
   if (serviceTimeoutPageError) {
-    logger.error('Service timeout page error reported by client');
+    logger.error(`Service timeout error ${req.body.serviceTimeoutPageError}`);
   }
 
   res.status(500).render('app/error/500');

@@ -7,6 +7,7 @@ const personApi = require('../../../common/services/personApi');
 const { Manifest } = require('../../../common/models/Manifest.class');
 const validations = require('../validations');
 const validator = require('../../../common/utils/validator');
+const { maskPii } = require('../../../common/utils/maskPii');
 
 module.exports = async (req, res) => {
   const cookie = new CookieModel(req);
@@ -50,7 +51,7 @@ module.exports = async (req, res) => {
         .catch((err) => {
           logger.error('Failed to get person details', {
             garId: cookie.getGarId(),
-            errorMessage: err?.message,
+            errorMessage: maskPii(err?.message),
             stack: err?.stack,
           });
           return res.render('app/people/edit/index', {
@@ -65,7 +66,7 @@ module.exports = async (req, res) => {
         });
     })
     .catch((err) => {
-      logger.error('Failed to get saved person details', { errorMessage: err?.message, stack: err?.stack });
+      logger.error('Failed to get saved person details', { errorMessage: maskPii(err?.message), stack: err?.stack });
       res.redirect('/people');
     });
 };

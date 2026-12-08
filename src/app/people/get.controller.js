@@ -2,6 +2,7 @@ const logger = require('../../common/utils/logger')(__filename);
 const personApi = require('../../common/services/personApi');
 const CookieModel = require('../../common/models/Cookie.class');
 const { Manifest } = require('../../common/models/Manifest.class');
+const { maskPii } = require('../../common/utils/maskPii');
 
 module.exports = async (req, res) => {
   const cookie = new CookieModel(req);
@@ -13,7 +14,7 @@ module.exports = async (req, res) => {
     const manifest = new Manifest(JSON.stringify({ items: people }));
 
     if (people.message) {
-      logger.warn('Failed to get saved people', { errorMessage: people.message });
+      logger.warn('Failed to get saved people', { errorMessage: maskPii(people.message) });
       return res.render('app/people/index', { cookie, errors: [errMSg] });
     }
     if (req.session.errMsg) {
