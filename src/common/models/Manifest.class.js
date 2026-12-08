@@ -21,7 +21,7 @@ class Manifest {
       this.manifest =
         typeof this._apiResponse == 'object' ? this._apiResponse.items : JSON.parse(this._apiResponse).items;
     } catch (err) {
-      logger.error('Failed to parse GAR manifest', { errorMessage: maskPii(err?.message), stack: err?.stack });
+      logger.error('Failed to parse GAR manifest', { errorMessage: maskPii(err?.message) });
       throw err;
     }
   }
