@@ -116,7 +116,7 @@ async function handleConfirmNameSubmission(req, _res) {
   }
 
   if (resp.message) {
-    logger.error('Failed to create user', { errorMessage: resp.message });
+    logger.error('Failed to create user', { errorMessage: maskPii(resp.message) });
     return [Outcome.ERROR, resp.message, null];
   }
 
@@ -217,7 +217,7 @@ module.exports = async (req, res) => {
       logger.warn('Declaration was not checked in confirmation flow');
       return res.redirect('/onelogin/register');
     case Outcome.ERROR:
-      logger.error('OneLogin flow error', { errorMessage: data });
+      logger.error('OneLogin flow error', { errorMessage: maskPii(data) });
       return res.redirect('error/404');
   }
 
