@@ -4,6 +4,7 @@ const { Manifest } = require('../../../common/models/Manifest.class');
 const garApi = require('../../../common/services/garApi');
 const personApi = require('../../../common/services/personApi');
 const manifestUtil = require('./bulkAdd');
+const { maskPii } = require('../../../common/utils/maskPii');
 
 module.exports = async (req, res) => {
   const cookie = new CookieModel(req);
@@ -154,14 +155,13 @@ module.exports = async (req, res) => {
         return res.redirect('/garfile/resperson');
       }
 
-      logger.warn('Manifest validation failed', { garId: cookie.getGarId() });
       req.session.manifestErr = manifest.genErrValidations();
       req.session.manifestInvalidPeople = manifest.invalidPeople;
       return res.redirect('/garfile/manifest');
     } catch (err) {
       logger.error('Failed to validate manifest', {
         garId: cookie.getGarId(),
-        errorMessage: err?.message,
+        errorMessage: maskPii(err?.message),
         stack: err?.stack,
       });
       req.session.manifestErr = [

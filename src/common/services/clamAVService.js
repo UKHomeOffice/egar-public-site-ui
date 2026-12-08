@@ -16,7 +16,7 @@ module.exports = {
           uri: `${config.CLAMAV_BASE}:${config.CLAMAV_PORT}/scan`,
           formData,
         },
-        (error, response, body) => {
+        (error, _, body) => {
           if (error) {
             logger.error('Failed to scan file for virus');
             logger.debug(error);

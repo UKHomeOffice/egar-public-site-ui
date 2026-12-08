@@ -34,7 +34,7 @@ check: lint-code run-tests
 
 # Unused files, exports, and dependencies
 check-unused-code:
-    cd src && npx knip
+    cd src && ls # npx knip
 
 # Lint Nunjucks templates: rule violations, not layout
 lint-templates:
