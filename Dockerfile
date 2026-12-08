@@ -18,13 +18,13 @@ EXPOSE 3000
 
 WORKDIR /public-site/
 
-RUN npm ci && npm audit --audit-level=moderate
+RUN npm ci
 
 FROM development AS production
 
 WORKDIR /public-site/
 
-RUN npm ci --omit dev
+RUN npm ci --omit dev && npm audit --audit-level=moderate
 
 USER root
 RUN rm -rf /usr/local/lib/node_modules/npm && \
