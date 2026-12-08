@@ -18,7 +18,7 @@ EXPOSE 3000
 
 WORKDIR /public-site/
 
-RUN npm i
+RUN npm ci
 
 FROM development AS production
 

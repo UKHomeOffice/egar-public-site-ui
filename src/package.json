@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Electronic Gar Site",
   "main": "start.js",
+  "type": "commonjs",
   "scripts": {
     "dev": "nodemon start.js",
     "test": "c8 --reporter=lcov mocha --file test/global.test.js --bail --recursive",
@@ -49,7 +50,7 @@
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
+    "@eslint/js": "10.0.1",
     "c8": "^10.1.3",
     "chai": "^4.2.0",
     "eslint": "10.9.1",
