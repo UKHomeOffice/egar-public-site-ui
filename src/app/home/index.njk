@@ -1,7 +1,6 @@
 {% extends "base-template.njk" %}
 {% import "common/templates/includes/macros.njk" as m %}
 {% import "common/templates/includes/pagination.njk" as pagination %}
-{% import "common/templates/includes/template-change-banner.njk" as banners %}
 
 {% set active = "/home" %}
 {% set statusName = statusTab| lower %}
@@ -64,9 +63,6 @@
 {% endmacro %}
 
 {% block content %}
-  <div class="govuk-grid-row">
-    <div class="govuk-grid-column-two-thirds">{{ banners.notificationBannerTemplateUpdate(GAR_TEMPLATE_FILE) }}</div>
-  </div>
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <h1 class="govuk-heading-xl">{{ __('title') }}</h1>
