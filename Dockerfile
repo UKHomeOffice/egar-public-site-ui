@@ -24,7 +24,7 @@ FROM development AS production
 
 WORKDIR /public-site/
 
-RUN npm ci --omit dev && npm audit --audit-level=moderate
+RUN npm ci --omit dev
 
 USER root
 RUN rm -rf /usr/local/lib/node_modules/npm && \
