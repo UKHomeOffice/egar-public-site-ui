@@ -170,6 +170,7 @@ function initialiseGlobalMiddleware(app) {
           objectSrc: ["'none'"],
         },
       },
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     })
   );
 }
