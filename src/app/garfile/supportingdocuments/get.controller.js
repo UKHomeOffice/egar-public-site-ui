@@ -6,6 +6,7 @@ const config = require('../../../common/config/index');
 module.exports = (req, res) => {
   const cookie = new CookieModel(req);
   const max_num_files = config.MAX_NUM_FILES;
+  const max_size = config.SUPPORTING_DOCS_MAX_SIZE / 1024 ** 2;
   return garApi
     .getSupportingDocs(res.locals.gar.garId)
     .then((apiResponse) => {
@@ -15,6 +16,7 @@ module.exports = (req, res) => {
         res.render('app/garfile/supportingdocuments/index', {
           cookie,
           max_num_files,
+          max_size,
           errors: error,
         });
         return;
@@ -26,7 +28,7 @@ module.exports = (req, res) => {
       const supportingDoc = apiResponse;
 
       // Bare minimum to send with the render call
-      const context = { cookie, supportingDoc, max_num_files };
+      const context = { cookie, supportingDoc, max_num_files, max_size };
       let error = null;
 
       switch (req.query.query) {
@@ -42,11 +44,16 @@ module.exports = (req, res) => {
           break;
         case 'limit':
           error = [
-            { message: 'The total file size of all uploaded documents must be less than 7.5MB', identifier: 'file' },
+            {
+              message: `The total file size of all uploaded documents must be less than ${max_size}MB`,
+              identifier: 'file',
+            },
           ];
           break;
         case 'number':
-          error = [{ message: '8 is the maximum number of documents that can be uploaded', identifier: 'file' }];
+          error = [
+            { message: `${max_num_files} is the maximum number of documents that can be uploaded`, identifier: 'file' },
+          ];
           break;
         case 'deletefailed':
           error = [{ message: 'Failed to delete document. Try again' }];
@@ -75,6 +82,7 @@ module.exports = (req, res) => {
       res.render('app/garfile/supportingdocuments/index', {
         cookie,
         max_num_files,
+        max_size,
         errors: [{ message: 'There was a problem getting GAR supporting documents information' }],
       });
     });
