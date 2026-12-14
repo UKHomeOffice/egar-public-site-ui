@@ -45,7 +45,7 @@ module.exports = (req, res) => {
           cookie.setGarId(apiResponse.garId);
           cookie.setGarStatus(garStatus);
           req.session.save(() => {
-            res.redirect('/garfile/departure');
+            res.redirect('/garfile/flightdirection');
           });
         })
         .catch((err) => {
