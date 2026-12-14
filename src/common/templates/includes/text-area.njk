@@ -1,0 +1,17 @@
+{% from "dist/govuk/components/textarea/macro.njk" import govukTextarea %}
+
+{% macro textArea(prefix, cookie, textAreaObj, headerName, hintName, rowLength, isPageHeader, errors, __) %}
+  {{ govukTextarea({
+    name: "textAreaDetail",
+    id: "text-area-detail",
+    rows: rowLength,
+    label: {
+      text: headerName,
+      classes: "govuk-label--l",
+      isPageHeading: isPageHeader
+    },
+    hint: {
+      text: hintName
+    }
+  }) }}
+{% endmacro %}

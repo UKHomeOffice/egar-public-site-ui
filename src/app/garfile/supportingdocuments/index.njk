@@ -1,6 +1,8 @@
 {% extends "base-template.njk" %}
+{% from "dist/govuk/components/character-count/macro.njk" import govukCharacterCount %}
 
 {% import "common/templates/includes/macros.njk" as m %}
+{% import "common/templates/includes/text-area.njk" as ta %}
 
 {% block pageTitle %}
   Create GAR | Supporting Documents
@@ -11,6 +13,14 @@
 {% block beforeContent %}
   <a href="/garfile/customs" class="govuk-back-link">{{ __('nav_back') }}</a>
 {% endblock %}
+
+{% set text_area_hint%}
+  {% if cookie.getIsInbound() %}
+    {{__('supporting_header_hint_arrival')}}
+  {% else %}
+    {{__('supporting_header_hint_departure')}}
+  {% endif %}
+{% endset %}
 
 {% block content %}
   <script src="/javascripts/garfile/supportingdocuments.js" type="module"></script>
@@ -26,18 +36,60 @@
       </div>
       <div class="govuk-grid-column-two-thirds">
         <div class="govuk-form-group {{ m.form_group_class('supportingdocuments', errors) }}"></div>
-        <p class="govuk-body-l">{{ __('supporting_documents_caption') }}</p>
+         <p class="govuk-body">
+          {% if cookie.getIsInbound() %}
+            {{ __('supporting_documents_caption_arrival_1') }}
+          {% else %}
+            {{ __('supporting_documents_caption_departure_1') }}
+          {% endif %}
+        </p>
+    {{ govukTextarea({
+        name: "supportingTextAreaDetail",
+        id: "supportingTextAreaDetail",
+        maxlength: 200,
+        rows: 5,
+        label: {
+          text: __('supporting_documents_heading_question'),
+          classes: "govuk-label--m",
+          isPageHeading: true
+        },
+        hint: {
+          text: text_area_hint
+        },
+        errorMessage: {
+          text: ""
+        }
+      }) }}
+    
 
-        {{ govukWarningText({
-          text: __('supporting_documents_warning')
-        }) }}
-
+      {{ govukCharacterCount({
+  id: "exceeding-characters",
+  name: "exceeding",
+  maxlength: 350,
+  value: "A content designer works on the end-to-end journey of a service to help users complete their goal and government deliver a policy intent. Their work may involve the creation of, or change to, a transaction, product or single piece of content that stretches across digital and offline channels. They make sure appropriate content is shown to a user in the right place and in the best format.",
+  label: {
+    text: "Enter a job description",
+    classes: "govuk-label--l",
+    isPageHeading: true
+  },
+  errorMessage: {
+    text: "Job description must be 350 characters or less"
+  }
+}) }}
+      
+      <h2 class="govuk-heading-m"> {{ __('uploaded_supporting_documents_heading_1')  }} </h2>
+        <p class="govuk-body-m"> {{ __('supporting_documents_list_heading') }} </p>
         <ul class="govuk-list govuk-list--bullet">
           <li>{{ __('supporting_documents_list_1') }}</li>
-          <li>{{ __('supporting_documents_list_2') }} {{ max_num_files }} {{ __('supporting_documents_list_4') }}</li>
+          <li>{{ __('supporting_documents_list_2') }}</li>
           <li>{{ __('supporting_documents_list_3') }}</li>
+          <li>{{ __('supporting_documents_list_4') }}</li>
         </ul>
-
+        
+        <h2 class="govuk-heading-s"> {{ __('uploaded_supporting_documents_heading_2')  }} </h2>
+        <p class="govuk-body-m">{{ __('upload_file_caption_1', { max_size: max_size, max_num_files: max_num_files }) }}</p>
+        <p class="govuk-body-m">{{ __('upload_file_caption_2') }}</p>
+        
         <div class="govuk-form-group {{ m.form_group_class('file', errors) }}">
           <label class="govuk-label govuk-label--m" for="file">{{ __('heading_upload_file') }}</label>
           {{ m.error_message('file', errors, __) }}
