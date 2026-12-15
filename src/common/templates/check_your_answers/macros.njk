@@ -36,7 +36,7 @@
 
   {% if garfile[prefix + "Lat"] %}
     {% set rows = rows.concat([
-      { key: { html: __( 'field_' ~ prefix ~ '_coordinates' ) }, value: { text: garfile[prefix + 'Lat'] ~ '<br>' ~ garfile[prefix + 'Long'] } }
+      { key: { html: __( 'field_' ~ prefix ~ '_coordinates' ) }, value: { html: (garfile[prefix + 'Lat']  | escape) ~ '<br>' ~ (garfile[prefix + 'Long']  | escape) } }
     ]) %}
   {% endif %}
 
