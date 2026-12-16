@@ -21,7 +21,7 @@ module.exports = (req, res) => {
   return validator
     .validateChains([errorMessageHandler])
     .then(() => {
-      if (req.body.flightDirectionOptions === '0') {
+      if (req.body.flightDirectionOptions === 'totheUK') {
         cookie.setIsInbound(true);
       } else {
         cookie.setIsInbound(false);
@@ -47,7 +47,7 @@ module.exports = (req, res) => {
         })
         .catch((err) => {
           logger.error('Failed to patch direction of flight', {
-            userId: cookie.getUserDbId(),
+            garId: cookie.getGarId(),
             errorMessage: err?.message,
             stack: err?.stack,
           });
@@ -59,7 +59,7 @@ module.exports = (req, res) => {
         });
     })
     .catch((err) => {
-      logger.warn('Validation failed: select bound type option', { userId: cookie.getUserDbId() });
+      logger.warn('Validation failed: select bound type option', { garId: cookie.getGarId() });
       res.render('app/garfile/flightdirection/index', {
         cookie,
         flightDirectionOptions,

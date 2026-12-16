@@ -1,10 +1,10 @@
 [
   {
-    "id": "0",
+    "value": "fromtheUK",
     "option": "From the UK"
   },
   {
-    "id": "1",
+    "value": "totheUK",
     "option": "To the UK"
   }
 ]

@@ -20,12 +20,12 @@
           {% set radioItems = [] %}
           {% for boundtype in flightDirectionOptions %}
             {% set radioItems = radioItems.concat([{
-              value: boundtype.id | string,
+              value: boundtype.value | string,
               text: boundtype.option,
-              checked: (form.flightDirectionOptions | default('') == boundtype.id)
+              checked: (form.flightDirectionOptions | default('') == boundtype.value)
             }]) %}
           {% endfor %}
-          
+
           {{ govukRadios({
             name: "flightDirectionOptions",
             idPrefix: "option",

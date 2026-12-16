@@ -73,7 +73,7 @@ module.exports.validations = (voyageObj, crewArr, passengersArr) => {
     [
       new ValidationRule(
         airportValidation.isFlightDirectionMatchesArrivalPort,
-        '',
+        'file',
         voyageObj,
         `Arrival port must be in the UK for a flight to the UK`
       ),
@@ -89,7 +89,7 @@ module.exports.validations = (voyageObj, crewArr, passengersArr) => {
     [
       new ValidationRule(
         airportValidation.isFlightDirectionMatchesDeparturePort,
-        '',
+        'file',
         voyageObj,
         `Departure port must be in the UK for a flight from the UK`
       ),
