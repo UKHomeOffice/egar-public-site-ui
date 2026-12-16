@@ -72,10 +72,26 @@ module.exports.validations = (voyageObj, crewArr, passengersArr) => {
     [new ValidationRule(validator.notEmpty, '', voyageObj.arrivalPort, 'Enter a value for the arrival port')],
     [
       new ValidationRule(
+        airportValidation.isFlightDirectionMatchesArrivalPort,
+        '',
+        voyageObj,
+        `Arrival port must be in the UK for a flight to the UK`
+      ),
+    ],
+    [
+      new ValidationRule(
         validator.preventZ,
         '',
         voyageObj.arrivalPort,
         `Arrival Port: ${__('prevent_zzzz_or_yyyy_message')}`
+      ),
+    ],
+    [
+      new ValidationRule(
+        airportValidation.isFlightDirectionMatchesDeparturePort,
+        '',
+        voyageObj,
+        `Departure port must be in the UK for a flight from the UK`
       ),
     ],
     [

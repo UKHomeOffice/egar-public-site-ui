@@ -8,6 +8,7 @@ module.exports = {
     Sheets: {
       Sheet1: {
         C1: { v: '     GENERAL AVIATION REPORT (GAR) -  January 2015' },
+        B2: { v: 'From the UK' },
         B3: { v: 'BFS' }, // Arrival Port
         D3: { v: '2022-05-31' },
         F3: { w: 'Arrival Time' },
@@ -66,6 +67,7 @@ module.exports = {
     Sheets: {
       Valid1: {
         C1: { v: '     GENERAL AVIATION REPORT (GAR) -  January 2015' },
+        B2: { v: 'From the UK' },
         B3: { v: 'BFS' }, // Arrival Port
         D3: { v: '2022-05-31' },
         F3: { w: 'Arrival Time' },
