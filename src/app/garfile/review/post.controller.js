@@ -181,8 +181,11 @@ module.exports = async (req, res) => {
 
   const isAnAllMilitaryFlight = garfile.isMilitaryFlight && garpeople.items.length === 0;
 
+  // The final "Submit GAR" after the AMG check-in page (statuscheck) must only submit to CBP.
   try {
-    await garApi.submitGARForCheckin(garId);
+    if (!statuscheck) {
+      await garApi.submitGARForCheckin(garId);
+    }
   } catch (err) {
     logger.error('Failed to submit GAR people for AMG check-in', {
       garId,
