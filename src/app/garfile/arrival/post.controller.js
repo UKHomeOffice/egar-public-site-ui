@@ -23,7 +23,12 @@ const performAPICall = (cookie, buttonClicked, res) => {
       }
       // Successful
       if (buttonClicked === 'Save and continue') {
-        res.redirect('/garfile/craft');
+        if (cookie.getIsEditingFromReview()) {
+          cookie.clearIsEditingFromReview();
+          res.redirect('/garfile/review');
+        } else {
+          res.redirect('/garfile/craft');
+        }
       } else {
         // Temporary redirect (307) so this POST also becomes a POST for garfile/view
         res.redirect(307, '/garfile/view');

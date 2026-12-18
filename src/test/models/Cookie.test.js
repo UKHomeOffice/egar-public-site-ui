@@ -284,6 +284,14 @@ describe('Cookie Model', () => {
       expect(cookie.timeSlice('minute', '12:34')).to.eq('34');
       expect(cookie.timeSlice('MINUTE', '12:34')).to.eq('34');
     });
+
+    it('should track editing from review state', () => {
+      expect(cookie.getIsEditingFromReview()).to.equal(false);
+      cookie.setIsEditingFromReview(true);
+      expect(cookie.getIsEditingFromReview()).to.equal(true);
+      cookie.clearIsEditingFromReview();
+      expect(cookie.getIsEditingFromReview()).to.equal(false);
+    });
   });
 
   afterEach(() => {

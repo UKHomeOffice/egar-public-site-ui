@@ -11,6 +11,10 @@ const continentalShelfOptions = require('../../../common/seeddata/egar_continent
 module.exports = (req, res) => {
   const cookie = new CookieModel(req);
 
+  if (req.query.fromReview === 'true') {
+    cookie.setIsEditingFromReview(true);
+  }
+
   const garId = res.locals.gar.garId;
 
   const context = {

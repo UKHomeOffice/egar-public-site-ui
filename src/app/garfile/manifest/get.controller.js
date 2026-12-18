@@ -45,6 +45,10 @@ function isAllPeopleUnableToAdd(savedPeople) {
 module.exports = async (req, res) => {
   const cookie = new CookieModel(req);
 
+  if (req.query.fromReview === 'true') {
+    cookie.setIsEditingFromReview(true);
+  }
+
   const userId = cookie.getUserDbId();
   const garId = res.locals.gar.garId;
 

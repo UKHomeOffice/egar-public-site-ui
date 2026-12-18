@@ -7,6 +7,10 @@ module.exports = (req, res) => {
   const cookie = new CookieModel(req);
   const currentPage = Number(req.query.page) || 1;
 
+  if (req.query.fromReview === 'true') {
+    cookie.setIsEditingFromReview(true);
+  }
+
   const userRole = cookie.getUserRole();
   const userId = cookie.getUserDbId();
 

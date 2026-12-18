@@ -62,7 +62,12 @@ module.exports = (req, res) => {
             return;
           }
           if (buttonClicked === 'Save and continue') {
-            res.redirect('/garfile/supportingdocuments');
+            if (cookie.getIsEditingFromReview()) {
+              cookie.clearIsEditingFromReview();
+              res.redirect('/garfile/review');
+            } else {
+              res.redirect('/garfile/supportingdocuments');
+            }
           } else {
             res.redirect(307, '/garfile/view');
           }

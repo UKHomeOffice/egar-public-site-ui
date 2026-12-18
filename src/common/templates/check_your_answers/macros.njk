@@ -6,7 +6,9 @@
       <h2 class="govuk-summary-card__title">{{ __(label) }}</h2>
       {% if showChangeLinks %}
         <div class="govuk-summary-card__actions">
-          <a href="{{ link }}" id="{{ id }}-change" class="govuk-link">
+          <a href="{{ link }}?fromReview=true"
+             id="{{ id }}-change"
+             class="govuk-link">
             {{ __('change_prefix') }}
             <span class="govuk-visually-hidden">{{ __('label') }}</span>
           </a>
@@ -46,7 +48,7 @@
       actions: showChangeLinks and {
         items: [
           {
-            href: '/garfile/' ~ prefix,
+            href: '/garfile/' ~ prefix ~ '?fromReview=true',
             text: __( 'change_prefix' ),
             visuallyHiddenText: heading
           }

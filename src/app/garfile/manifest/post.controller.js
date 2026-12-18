@@ -150,6 +150,10 @@ module.exports = async (req, res) => {
       const isValid = await manifest.validate();
 
       if (isValid) {
+        if (cookie.getIsEditingFromReview()) {
+          cookie.clearIsEditingFromReview();
+          return res.redirect('/garfile/review');
+        }
         return res.redirect('/garfile/resperson');
       }
 
