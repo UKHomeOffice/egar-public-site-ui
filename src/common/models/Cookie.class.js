@@ -87,6 +87,9 @@ class Cookie {
     if (this.session.redirectUrl == null) {
       this.session.redirectUrl = '';
     }
+    if (this.session.isEditingFromReview == null) {
+      this.session.isEditingFromReview = false;
+    }
   }
 
   initialiseGar() {
@@ -166,6 +169,7 @@ class Cookie {
     this.session.gar = null;
     this.session.resubmitFor0T = null;
     this.session.redirectUrl = null;
+    this.session.isEditingFromReview = null;
   }
 
   getGar() {
@@ -777,6 +781,18 @@ class Cookie {
 
   getRedirectUrl() {
     return this.session.redirectUrl;
+  }
+
+  setIsEditingFromReview(value) {
+    this.session.isEditingFromReview = value;
+  }
+
+  getIsEditingFromReview() {
+    return this.session.isEditingFromReview || false;
+  }
+
+  clearIsEditingFromReview() {
+    this.session.isEditingFromReview = false;
   }
 
   generateDate(day, month, year) {

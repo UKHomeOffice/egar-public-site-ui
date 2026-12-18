@@ -5,6 +5,10 @@ const { garApi } = require('../../../common/services/dataAccessApi');
 module.exports = (req, res) => {
   const cookie = new CookieModel(req);
 
+  if (req.query.fromReview === 'true') {
+    cookie.setIsEditingFromReview(true);
+  }
+
   return garApi
     .get(res.locals.gar.garId)
     .then((apiResponse) => {
