@@ -174,4 +174,25 @@ describe('GAR Customs Post Controller', () => {
     expect(patch).to.have.been.calledOnceWithExactly('ABCD-1234', 'Draft', customs);
     expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/supportingdocuments');
   });
+
+  it('redirects to review when editing from review and saving', async () => {
+    req.session.isEditingFromReview = true;
+    req.body.buttonClicked = 'Save and continue';
+
+    await controller(req, res);
+
+    expect(res.render).not.to.have.been.called;
+    expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/review');
+    expect(req.session.isEditingFromReview).to.equal(false);
+  });
+
+  it('continues to supporting documents when not editing from review and saving', async () => {
+    req.session.isEditingFromReview = false;
+    req.body.buttonClicked = 'Save and continue';
+
+    await controller(req, res);
+
+    expect(res.render).not.to.have.been.called;
+    expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/supportingdocuments');
+  });
 });

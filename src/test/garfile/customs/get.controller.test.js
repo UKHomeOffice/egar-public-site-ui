@@ -24,6 +24,7 @@ describe('GAR Customs Get Controller', () => {
 
     // Example request and response objects with appropriate spies
     req = {
+      query: {},
       session: {
         gar: { id: 'ABC123' },
       },

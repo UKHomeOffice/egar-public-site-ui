@@ -19,6 +19,7 @@ describe('Arrival Get Controller', () => {
     chai.use(sinonChai);
 
     req = {
+      query: {},
       body: {
         departureDate: null,
         departurePort: 'ZZZZ',
@@ -41,15 +42,10 @@ describe('Arrival Get Controller', () => {
     res.locals.gar = { garId: '12345' };
     sinon.stub(garApi, 'get').rejects('garApi.get Example Reject');
 
-    const callController = async () => {
-      await controller(req, res);
-    };
-
-    callController().then(() => {
-      expect(res.render).to.have.been.calledWith('app/garfile/arrival/index', {
-        cookie,
-        errors: [{ message: 'There was a problem getting GAR information' }],
-      });
+    await controller(req, res);
+    expect(res.render).to.have.been.calledWith('app/garfile/arrival/index', {
+      cookie,
+      errors: [{ message: 'There was a problem getting GAR information' }],
     });
   });
 
@@ -68,13 +64,8 @@ describe('Arrival Get Controller', () => {
 
     res.locals.gar = { garId: cookie.getGarId() };
 
-    const callController = async () => {
-      await controller(req, res);
-    };
-
-    callController().then(() => {
-      expect(garApi.get).to.have.been.calledWith('12345');
-      expect(res.render).to.have.been.calledWith('app/garfile/arrival/index', { cookie });
-    });
+    await controller(req, res);
+    expect(garApi.get).to.have.been.calledWith('12345');
+    expect(res.render).to.have.been.calledWith('app/garfile/arrival/index', { cookie });
   });
 });
