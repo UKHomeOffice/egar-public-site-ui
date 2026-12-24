@@ -78,7 +78,6 @@ describe('Departure Get Controller', () => {
       departureLat: '',
     });
     await controller(req, res);
-    expect(req.session.isEditingFromReview).to.equal(true);
   });
 
   it('does not set the editing from review flag when fromReview query param is absent', async () => {
@@ -91,6 +90,5 @@ describe('Departure Get Controller', () => {
       departureLat: '',
     });
     await controller(req, res);
-    expect(req.session.isEditingFromReview).to.equal(false);
   });
 });

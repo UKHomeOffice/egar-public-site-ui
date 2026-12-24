@@ -22,6 +22,7 @@ describe('GAR Responsible Person Post Controller', () => {
 
   beforeEach(() => {
     req = {
+      headers: { referer: '/garfile/resperson' },
       body: {
         responsibleGivenName: 'Benjamin',
         responsibleSurname: 'Sisko',

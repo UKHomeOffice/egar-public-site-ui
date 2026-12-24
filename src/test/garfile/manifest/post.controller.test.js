@@ -19,6 +19,7 @@ describe('Manifest Post Controller', () => {
 
   beforeEach(() => {
     req = {
+      headers: { referer: '/garfile/manifest' },
       body: {},
       session: {
         gar: { id: 'stale-session-id', status: 'Draft' },

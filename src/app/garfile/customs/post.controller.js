@@ -62,8 +62,7 @@ module.exports = (req, res) => {
             return;
           }
           if (buttonClicked === 'Save and continue') {
-            if (cookie.getIsEditingFromReview()) {
-              cookie.clearIsEditingFromReview();
+            if (req.headers.referer.includes(`fromReview`)) {
               res.redirect('/garfile/review');
             } else {
               res.redirect('/garfile/supportingdocuments');

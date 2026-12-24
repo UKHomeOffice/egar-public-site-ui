@@ -15,6 +15,7 @@ describe('Arrival Post Controller', () => {
   beforeEach(() => {
     sinon.useFakeTimers({ now: new Date('2022-05-11T00:00:00Z'), toFake: ['Date'] });
     req = {
+      headers: { referer: '/garfile/arrival' },
       body: {
         portChoice: 'No',
         arrivalLat: '45.100000',
@@ -105,6 +106,7 @@ describe('Arrival Post Controller', () => {
 
   it('saves coordinates and outbound direction, then continues to craft using the verified GAR ID', async () => {
     req.session.gar.id = 'stale-session-id';
+    req.headers.referer = '/garfile/arrival';
     await controller(req, res);
     expect(patch).to.have.been.calledOnceWithExactly('ABCDEFGH', 'Draft', {
       arrivalDate: '2022-5-30',

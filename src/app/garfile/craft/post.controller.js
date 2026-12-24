@@ -66,8 +66,7 @@ module.exports = (req, res) => {
             // Successful
             cookie.setGarCraft(craftObj.registration, craftObj.craftType, craftObj.craftBase);
             if (buttonClicked === 'Save and continue') {
-              if (cookie.getIsEditingFromReview()) {
-                cookie.clearIsEditingFromReview();
+              if (req.headers.referer.includes(`fromReview`)) {
                 res.redirect('/garfile/review');
               } else {
                 res.redirect('/garfile/manifest');

@@ -6,10 +6,6 @@ const config = require('../../../common/config/index');
 module.exports = (req, res) => {
   const cookie = new CookieModel(req);
 
-  if (req.query.fromReview === 'true') {
-    cookie.setIsEditingFromReview(true);
-  }
-
   const max_num_files = config.MAX_NUM_FILES;
   return garApi
     .getSupportingDocs(res.locals.gar.garId)
