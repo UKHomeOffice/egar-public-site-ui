@@ -31,6 +31,7 @@ describe('Manifest Get Controller', () => {
     };
 
     req = {
+      query: {},
       session: {
         gar: { id: '9001' },
         u: { dbId: 'USER-12345' },

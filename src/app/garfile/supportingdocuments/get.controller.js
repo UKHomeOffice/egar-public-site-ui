@@ -5,6 +5,7 @@ const config = require('../../../common/config/index');
 
 module.exports = (req, res) => {
   const cookie = new CookieModel(req);
+
   const max_num_files = config.MAX_NUM_FILES;
   return garApi
     .getSupportingDocs(res.locals.gar.garId)

@@ -22,6 +22,7 @@ describe('GAR Craft Post Controller', () => {
 
   beforeEach(() => {
     req = {
+      headers: { referer: '/garfile/craft' },
       body: {
         registration: 'G-ABCD',
         craftType: 'Gulfstream',
@@ -178,6 +179,35 @@ describe('GAR Craft Post Controller', () => {
       });
       expect(res.render).not.to.have.been.called;
       expect(res.redirect).to.have.been.calledOnceWithExactly(307, '/garfile/view');
+    });
+
+    it('redirects to review when editing from review and saving', async () => {
+      req.body.registration = 'G-ABCD';
+      req.body.craftType = 'Gulfstream';
+      req.body.portChoice = 'Yes';
+      req.body.craftBasePort = 'BRS';
+      req.body.buttonClicked = 'Save and continue';
+      req.headers.referer = '/garfile/craft?fromReview=true';
+
+      await controller(req, res);
+
+      expect(patch).to.have.been.calledOnce;
+      expect(res.render).not.to.have.been.called;
+      expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/review');
+    });
+
+    it('continues to manifest when not editing from review and saving', async () => {
+      req.body.registration = 'G-ABCD';
+      req.body.craftType = 'Gulfstream';
+      req.body.portChoice = 'Yes';
+      req.body.craftBasePort = 'BRS';
+      req.body.buttonClicked = 'Save and continue';
+
+      await controller(req, res);
+
+      expect(patch).to.have.been.calledOnce;
+      expect(res.render).not.to.have.been.called;
+      expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/manifest');
     });
   });
 });

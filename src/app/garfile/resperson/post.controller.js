@@ -64,7 +64,11 @@ module.exports = async (req, res) => {
             // Successful api response
             cookie.setGarResponsiblePerson(responsiblePerson);
             if (buttonClicked === 'Save and continue') {
-              res.redirect('/garfile/customs');
+              if (req.headers.referer.includes(`fromReview`)) {
+                res.redirect('/garfile/review');
+              } else {
+                res.redirect('/garfile/customs');
+              }
             } else {
               res.redirect(307, '/garfile/view');
             }

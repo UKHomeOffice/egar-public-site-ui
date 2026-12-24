@@ -6,7 +6,7 @@ const { getApiErrorBody } = require('../../../common/utils/apiError');
 const ValidationRule = require('../../../common/models/ValidationRule.class');
 const airportValidation = require('../../../common/utils/airportValidation');
 
-const performAPICall = (cookie, buttonClicked, res) => {
+const performAPICall = (cookie, buttonClicked, res, req) => {
   return garApi
     .patch(res.locals.gar.garId, cookie.getGarStatus(), {
       ...cookie.getGarArrivalVoyage(),
@@ -23,7 +23,11 @@ const performAPICall = (cookie, buttonClicked, res) => {
       }
       // Successful
       if (buttonClicked === 'Save and continue') {
-        res.redirect('/garfile/craft');
+        if (req.headers.referer.includes(`fromReview`)) {
+          res.redirect('/garfile/review');
+        } else {
+          res.redirect('/garfile/craft');
+        }
       } else {
         // Temporary redirect (307) so this POST also becomes a POST for garfile/view
         res.redirect(307, '/garfile/view');
@@ -152,7 +156,7 @@ module.exports = async (req, res) => {
   return validator
     .validateChains(validations)
     .then(() => {
-      return performAPICall(cookie, buttonClicked, res);
+      return performAPICall(cookie, buttonClicked, res, req);
     })
     .catch((err) => {
       logger.warn('GAR arrival validation failed', { garId: cookie.getGarId() });

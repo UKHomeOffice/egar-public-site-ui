@@ -6,6 +6,7 @@ const utils = require('../../../common/utils/utils');
 
 module.exports = async (req, res) => {
   const cookie = new CookieModel(req);
+
   const garId = res.locals.gar.garId;
   const context = {
     fixedBasedOperatorOptions,

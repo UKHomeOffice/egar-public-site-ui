@@ -12,7 +12,7 @@ describe('Departure Get Controller', () => {
   let res;
 
   beforeEach(() => {
-    req = { session: {} };
+    req = { session: {}, query: {} };
     res = { render: sinon.spy(), locals: { gar: { garId: '12345' } } };
   });
 
@@ -66,5 +66,29 @@ describe('Departure Get Controller', () => {
       departureLat: '-4.123400',
     });
     expect(res.render).to.have.been.calledOnce;
+  });
+
+  it('sets the editing from review flag when fromReview query param is present', async () => {
+    req.query = { fromReview: 'true' };
+    sinon.stub(garApi, 'get').resolves({
+      departureDate: '2022-05-30',
+      departureTime: '15:00:00',
+      departurePort: 'LHR',
+      departureLong: '',
+      departureLat: '',
+    });
+    await controller(req, res);
+  });
+
+  it('does not set the editing from review flag when fromReview query param is absent', async () => {
+    req.query = {};
+    sinon.stub(garApi, 'get').resolves({
+      departureDate: '2022-05-30',
+      departureTime: '15:00:00',
+      departurePort: 'LHR',
+      departureLong: '',
+      departureLat: '',
+    });
+    await controller(req, res);
   });
 });

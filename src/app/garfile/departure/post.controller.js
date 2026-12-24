@@ -80,7 +80,7 @@ const createValidationChains = (voyage) => {
   return validations;
 };
 
-const performAPICall = (cookie, res, buttonClicked) => {
+const performAPICall = (cookie, res, buttonClicked, req) => {
   return garApi
     .patch(res.locals.gar.garId, cookie.getGarStatus(), cookie.getGarDepartureVoyage())
     .then((apiResponse) => {
@@ -94,7 +94,11 @@ const performAPICall = (cookie, res, buttonClicked) => {
       }
       // Successful
       if (buttonClicked === 'Save and continue') {
-        res.redirect('/garfile/arrival');
+        if (req.headers.referer.includes(`fromReview`)) {
+          res.redirect('/garfile/review');
+        } else {
+          res.redirect('/garfile/arrival');
+        }
       } else {
         // Temporary redirect (307) so this POST also becomes a POST for garfile/view
         res.redirect(307, '/garfile/view');
@@ -147,7 +151,7 @@ module.exports = async (req, res) => {
   return validator
     .validateChains(validations)
     .then(() => {
-      return performAPICall(cookie, res, buttonClicked);
+      return performAPICall(cookie, res, buttonClicked, req);
     })
     .catch((err) => {
       logger.warn('GAR departure validation failed', { garId: cookie.getGarId() });

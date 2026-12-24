@@ -24,6 +24,7 @@ describe('GAR Customs Post Controller', () => {
 
   beforeEach(() => {
     req = {
+      headers: { referer: '/garfile/customs' },
       body: {
         continentalShelf: 'No',
         prohibitedGoods: 'Yes',
@@ -172,6 +173,21 @@ describe('GAR Customs Post Controller', () => {
     });
     await controller(req, res);
     expect(patch).to.have.been.calledOnceWithExactly('ABCD-1234', 'Draft', customs);
+    expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/supportingdocuments');
+  });
+
+  it('redirects to review when editing from review and saving', async () => {
+    req.body.buttonClicked = 'Save and continue';
+    req.headers.referer = '/garfile/customs?fromReview=true';
+    await controller(req, res);
+    expect(res.render).not.to.have.been.called;
+    expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/review');
+  });
+
+  it('continues to supporting documents when not editing from review and saving', async () => {
+    req.body.buttonClicked = 'Save and continue';
+    await controller(req, res);
+    expect(res.render).not.to.have.been.called;
     expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/supportingdocuments');
   });
 });

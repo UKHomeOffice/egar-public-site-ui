@@ -15,6 +15,7 @@ describe('Departure Post Controller', () => {
   beforeEach(() => {
     sinon.useFakeTimers({ now: new Date('2022-05-29T00:00:00Z'), toFake: ['Date'] });
     req = {
+      headers: { referer: '/garfile/departure' },
       body: {
         portChoice: 'No',
         departureLat: '45.100000',
@@ -133,5 +134,22 @@ describe('Departure Post Controller', () => {
     patch.rejects(new Error('Connection unavailable'));
     await controller(req, res);
     expectErrors(['Failed to add to GAR']);
+  });
+
+  it('redirects to review when editing from review and saving', async () => {
+    req.session.gar.id = 'stale-session-id';
+    req.headers.referer = '/garfile/departure?fromReview=true';
+    await controller(req, res);
+    expect(patch).to.have.been.calledOnce;
+    expect(res.render).not.to.have.been.called;
+    expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/review');
+  });
+
+  it('continues to arrival when not editing from review and saving', async () => {
+    req.session.gar.id = 'stale-session-id';
+    await controller(req, res);
+    expect(patch).to.have.been.calledOnce;
+    expect(res.render).not.to.have.been.called;
+    expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/arrival');
   });
 });
