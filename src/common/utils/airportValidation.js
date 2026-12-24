@@ -28,7 +28,6 @@ function isBritishAirport(airportCode) {
   if (airport == null) {
     throw new Error(`no airport matched code ${airportCode}`);
   }
-
   return airport.british;
 }
 
@@ -51,9 +50,23 @@ function isAirportBritishOrCrownDependency(airport) {
   return airport.british || airport.crownDependency;
 }
 
+function matchesFlightDirectionPort(flightDirection, airportCode, ukDirection, otherDirection) {
+  return flightDirection === otherDirection || (flightDirection === ukDirection && isBritishAirport(airportCode));
+}
+
+function isFlightDirectionMatchesDeparturePort(voyageObj) {
+  return matchesFlightDirectionPort(voyageObj.flightDirection, voyageObj.departurePort, 'From the UK', 'To the UK');
+}
+
+function isFlightDirectionMatchesArrivalPort(voyageObj) {
+  return matchesFlightDirectionPort(voyageObj.flightDirection, voyageObj.arrivalPort, 'To the UK', 'From the UK');
+}
+
 module.exports = {
   includesOneBritishAirport,
   notBritishMsg,
   isBritishAirport,
   isJourneyUKInbound,
+  isFlightDirectionMatchesArrivalPort,
+  isFlightDirectionMatchesDeparturePort,
 };

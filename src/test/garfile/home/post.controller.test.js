@@ -55,7 +55,7 @@ describe('GAR Creation Post Controller', () => {
     expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/garupload');
   });
 
-  it('stores the created GAR ID and Draft status before saving and redirecting to departure', async () => {
+  it('stores the created GAR ID and Draft status before saving and redirecting to flight direction', async () => {
     await controller(req, res);
 
     expect(createStub).to.have.been.calledOnceWithExactly('user-1');
@@ -64,7 +64,7 @@ describe('GAR Creation Post Controller', () => {
     expect(cookie.getGarStatus()).to.equal('Draft');
     expect(req.session.save).to.have.been.calledOnce;
     expect(res.render).not.to.have.been.called;
-    expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/departure');
+    expect(res.redirect).to.have.been.calledOnceWithExactly('/garfile/flightdirection');
     sinon.assert.callOrder(createStub, req.session.save, res.redirect);
   });
 

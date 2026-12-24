@@ -31,7 +31,7 @@ describe('Upload GAR duplicate rows', () => {
     validations
       .validations({}, crew, passengers)
       .flat()
-      .filter((rule) => rule.identifier === 'file');
+      .filter((rule) => rule.identifier === 'file' && rule.validator === Boolean);
 
   it('rejects duplicate crew rows with an actionable message', async () => {
     const rules = duplicateRules([person, { ...person }], []);

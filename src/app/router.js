@@ -30,6 +30,7 @@ const customsDetail = require('./garfile/customs');
 const departuredetail = require('./garfile/departure');
 const arrivaldetail = require('./garfile/arrival');
 const garhome = require('./garfile/home');
+const flightdirection = require('./garfile/flightdirection');
 const manifest = require('./garfile/manifest');
 const addnewperson = require('./garfile/manifest/addnewperson');
 const editPerson = require('./garfile/manifest/editperson');
@@ -127,6 +128,7 @@ module.exports.bind = (app) => {
   app.use(userDeleteConfirm.router);
   app.use(customsDetail.router);
   app.use(garhome.router);
+  app.use(flightdirection.router);
   app.use(manifest.router);
   app.use(addnewperson.router);
   app.use(editPerson.router);

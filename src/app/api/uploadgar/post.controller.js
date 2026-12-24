@@ -60,6 +60,7 @@ const checkFileIsGAR = (req, res, worksheet) => {
 
 // Define cell configurations for ExcelParser and parse from file read into memory
 const cellMap = {
+  flightDirection: { location: 'B2', transform: [transformers.trimWhitespace] },
   arrivalPort: { location: 'B3', transform: [transformers.trimWhitespace] },
   arrivalDate: { location: 'D3', transform: [transformers.trimWhitespace] },
   arrivalTime: { location: 'F3', raw: true },
@@ -132,6 +133,7 @@ module.exports = async (req, res) => {
       return;
     }
     logger.debug('Validated GAR template; beginning to parse');
+
     const voyageParser = new ExcelParser(worksheet, cellMap);
 
     // Excel sheet provides two possible cells per person which may correspond to documentType
