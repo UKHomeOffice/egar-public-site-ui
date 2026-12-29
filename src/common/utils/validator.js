@@ -318,7 +318,9 @@ function currentOrPastDate(dObj) {
  */
 function dateNotMoreThanMonthInFuture(dObj) {
   const now = new Date();
-  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const targetMonth = now.getMonth() + 1;
+  const lastDayOfTargetMonth = new Date(now.getFullYear(), targetMonth + 1, 0).getDate();
+  const nextMonth = new Date(now.getFullYear(), targetMonth, Math.min(now.getDate(), lastDayOfTargetMonth));
   const providedDate = getDateFromDynamicInput(dObj);
 
   return Boolean(providedDate) && providedDate <= nextMonth;
