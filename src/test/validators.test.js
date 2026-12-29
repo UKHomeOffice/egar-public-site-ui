@@ -753,6 +753,47 @@ describe('Validator', () => {
     });
   });
 
+  describe('dateNotMoreThanMonthInFuture month-end clamp', () => {
+    afterEach(() => {
+      sinon.restore();
+    });
+
+    const freeze = (year, month, day) => {
+      sinon.useFakeTimers({ now: new Date(year, month - 1, day, 12), toFake: ['Date'] });
+    };
+
+    it('rejects 1 March when today is 31 January', () => {
+      freeze(2026, 1, 31);
+      expect(validator.dateNotMoreThanMonthInFuture({ d: '28', m: '2', y: '2026' })).to.equal(true);
+      expect(validator.dateNotMoreThanMonthInFuture({ d: '1', m: '3', y: '2026' })).to.equal(false);
+    });
+
+    it('rejects 1 May when today is 31 March', () => {
+      freeze(2026, 3, 31);
+      expect(validator.dateNotMoreThanMonthInFuture({ d: '30', m: '4', y: '2026' })).to.equal(true);
+      expect(validator.dateNotMoreThanMonthInFuture({ d: '1', m: '5', y: '2026' })).to.equal(false);
+    });
+
+    const cases = [
+      ['29 January', [2026, 1, 29], [2026, 2, 28]],
+      ['30 January', [2026, 1, 30], [2026, 2, 28]],
+      ['29 January in a leap year', [2024, 1, 29], [2024, 2, 29]],
+      ['31 January in a leap year', [2024, 1, 31], [2024, 2, 29]],
+      ['31 August', [2026, 8, 31], [2026, 9, 30]],
+      ['15 February, across a daylight saving transition', [2026, 2, 15], [2026, 3, 15]],
+      ['15 October, across a daylight saving transition', [2026, 10, 15], [2026, 11, 15]],
+      ['31 December, across the end of the year', [2026, 12, 31], [2027, 1, 31]],
+    ];
+
+    cases.forEach(([name, today, limit]) => {
+      it(`uses the correct one-month limit on ${name}`, () => {
+        freeze(...today);
+        expect(validator.dateNotMoreThanMonthInFuture(new Date(limit[0], limit[1] - 1, limit[2]))).to.equal(true);
+        expect(validator.dateNotMoreThanMonthInFuture(new Date(limit[0], limit[1] - 1, limit[2] + 1))).to.equal(false);
+      });
+    });
+  });
+
   describe('Is date at least over 2 hours', () => {
     let clock;
     const MARCH = 2;
